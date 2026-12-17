@@ -1,0 +1,203 @@
+{
+  "entities": {
+    "Business": {
+      "title": "Business",
+      "description": "Registered Indian SMB workspace profile owned by a single authenticated user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Authenticated user UID owning this business workspace.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "businessName": {
+          "type": "string",
+          "description": "Registered business or trade name.",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "ownerName": {
+          "type": "string",
+          "description": "Full name of the business owner or primary manager.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "category": {
+          "type": "string",
+          "description": "Industry category of the business.",
+          "enum": [
+            "Clinic & Healthcare",
+            "Real Estate",
+            "Coaching & EdTech",
+            "Home Services",
+            "Retail & D2C",
+            "B2B Agency",
+            "Automotive",
+            "Other"
+          ]
+        },
+        "city": {
+          "type": "string",
+          "description": "Primary city or region of operation in India.",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "phone": {
+          "type": "string",
+          "description": "Business contact phone number.",
+          "minLength": 7,
+          "maxLength": 20,
+          "pattern": "^[0-9+\\-() ]{7,20}$"
+        },
+        "email": {
+          "type": "string",
+          "description": "Verified business owner email address.",
+          "minLength": 3,
+          "maxLength": 120,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the business workspace was registered."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the business profile was last updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "businessName",
+        "ownerName",
+        "category",
+        "city",
+        "phone",
+        "email",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Lead": {
+      "title": "Lead",
+      "description": "Customer enquiry and follow-up record belonging to a specific business workspace.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Authenticated user UID owning the parent business workspace.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customerName": {
+          "type": "string",
+          "description": "Full name of the prospective customer.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "phone": {
+          "type": "string",
+          "description": "Customer phone or WhatsApp number.",
+          "minLength": 7,
+          "maxLength": 20,
+          "pattern": "^[0-9+\\-() ]{7,20}$"
+        },
+        "email": {
+          "type": "string",
+          "description": "Customer email address (empty string if not collected).",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "enquiryDetails": {
+          "type": "string",
+          "description": "Summary of customer requirement, product interest, or enquiry notes.",
+          "minLength": 2,
+          "maxLength": 1000
+        },
+        "status": {
+          "type": "string",
+          "description": "Current pipeline stage of the customer lead.",
+          "enum": [
+            "New",
+            "Contacted",
+            "Interested",
+            "Converted",
+            "Lost"
+          ]
+        },
+        "source": {
+          "type": "string",
+          "description": "Channel where the enquiry originated.",
+          "enum": [
+            "WhatsApp",
+            "Phone Call",
+            "Walk-in",
+            "Website",
+            "Referral",
+            "Instagram",
+            "Marketplace",
+            "Other"
+          ]
+        },
+        "estimatedValue": {
+          "type": "number",
+          "description": "Estimated deal value in Indian Rupees (INR), 0 if unspecified."
+        },
+        "followUpDate": {
+          "type": "string",
+          "description": "Scheduled follow-up date in YYYY-MM-DD format or empty string.",
+          "minLength": 0,
+          "maxLength": 10
+        },
+        "reminderNote": {
+          "type": "string",
+          "description": "Actionable reminder note for the next follow-up call or message.",
+          "minLength": 0,
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the lead was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the lead was last updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "customerName",
+        "phone",
+        "email",
+        "enquiryDetails",
+        "status",
+        "source",
+        "estimatedValue",
+        "followUpDate",
+        "reminderNote",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/businesses/{businessId}": {
+      "schema": {
+        "$ref": "#/entities/Business"
+      },
+      "description": "Business registration profile keyed by the owner's Firebase Auth UID."
+    },
+    "/businesses/{businessId}/leads/{leadId}": {
+      "schema": {
+        "$ref": "#/entities/Lead"
+      },
+      "description": "Customer leads and follow-up reminders strictly isolated per business workspace."
+    }
+  }
+}
